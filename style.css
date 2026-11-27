@@ -1,0 +1,1077 @@
+/* ==========================================================================
+   みんなで本をもちよって スタイルシート (style.css)
+   箱絵の水彩絵本風カラー（羊皮紙クリーム・朱赤・草木グリーン・切り株ブラウン）
+   ========================================================================== */
+
+:root {
+  --parchment: #f4e9cd;
+  --parchment-light: #fbf5e6;
+  --parchment-deep: #e6d5ad;
+  --terra: #d44b2b;
+  --terra-dark: #aa351a;
+  --terra-soft: #fae5de;
+  --moss: #5c7c3b;
+  --moss-dark: #435d28;
+  --meadow: #8ba85c;
+  --leaf-pale: #e4edd3;
+  --ochre: #df9a32;
+  --hl: #ffe074;
+  --wood: #4a3525;
+  --wood-soft: #755943;
+  --ink: #2c1f16;
+  --page-bg: #fffdf7;
+  --page-edge: #dccdb0;
+  --shadow: rgba(58, 38, 20, 0.18);
+
+  /* ★後から背景画像を設定したい場合は、下の none を url('background.jpg') に変更してください */
+  --custom-bg-image: none;
+  /* ★後からタイトル背景画像を設定したい場合は、下の none を url('title01.jpg') に変更してください */
+  --custom-title-image: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  background-color: var(--parchment);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 絵本の森と羊皮紙をイメージした背景レイヤー */
+.forest-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    var(--custom-bg-image),
+    radial-gradient(ellipse 90% 35% at 50% 104%, rgba(139, 168, 92, 0.35) 0%, rgba(139, 168, 92, 0) 70%),
+    radial-gradient(circle at 10% 8%, rgba(139, 168, 92, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 92% 12%, rgba(212, 75, 43, 0.12) 0%, transparent 34%),
+    linear-gradient(180deg, #f7eed6 0%, #f3e6c4 65%, #e7ecc8 100%);
+  background-size: cover;
+  background-position: center;
+}
+
+.forest-bg::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: var(--terra);
+  box-shadow: 0 2px 6px rgba(170, 53, 26, 0.25);
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 14px 44px;
+}
+
+/* --- タイトル・トップ画面 --- */
+.title-card {
+  position: relative;
+  background-color: var(--parchment-light);
+  background-image: var(--custom-title-image);
+  background-size: cover;
+  background-position: top center;
+  border: 2.5px solid var(--wood);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px var(--shadow);
+  margin-top: 6px;
+}
+
+.title-band {
+  background: var(--terra);
+  color: #fff8eb;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 6px 12px;
+}
+
+.title-body {
+  position: relative;
+  padding: 22px 18px 24px;
+  text-align: center;
+}
+
+.leaf-deco {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: -8px -4px 4px;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.game-logo {
+  font-family: "Kiwi Maru", "Shippori Mincho", serif;
+  color: var(--terra);
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 2px 0 6px;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+}
+
+.game-logo .l-top {
+  display: block;
+  font-size: clamp(26px, 7.5vw, 34px);
+}
+
+.game-logo .l-big {
+  font-size: clamp(38px, 11vw, 50px);
+  font-weight: 700;
+  vertical-align: -3px;
+  margin: 0 2px;
+}
+
+.game-logo .l-bot {
+  display: block;
+  font-size: clamp(28px, 8vw, 36px);
+  margin-top: 2px;
+}
+
+.game-sub {
+  font-family: "Shippori Mincho", serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: var(--terra-dark);
+  margin: 0 0 12px;
+}
+
+.stump-illust {
+  margin: 6px auto 16px;
+  display: block;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.mode-tab {
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--page-edge);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--wood);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none;
+  transition: all 0.2s;
+}
+
+.mode-tab small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.mode-tab.active {
+  background: var(--moss);
+  border-color: var(--moss-dark);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(92, 124, 59, 0.3);
+}
+
+.mode-panel {
+  background: var(--page-bg);
+  border: 2px solid var(--page-edge);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: left;
+}
+
+.mode-desc {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--wood-soft);
+  line-height: 1.55;
+}
+
+/* --- フォーム＆ボタン共通 --- */
+input, textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 18px;
+  padding: 12px 14px;
+  border: 2px solid var(--page-edge);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  margin: 5px 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, textarea:focus {
+  border-color: var(--terra);
+  box-shadow: 0 0 0 3px rgba(212, 75, 43, 0.15);
+  outline: none;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #a89984;
+  font-weight: 500;
+}
+
+button {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 14px 16px;
+  border: 2px solid var(--wood);
+  border-radius: 12px;
+  background: var(--page-bg);
+  color: var(--wood);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--wood);
+  transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--wood);
+}
+
+button.terra {
+  background: var(--terra);
+  border-color: var(--terra-dark);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--terra-dark);
+}
+
+button.terra:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--terra-dark);
+}
+
+button.moss {
+  background: var(--moss);
+  border-color: var(--moss-dark);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--moss-dark);
+}
+
+button.moss:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--moss-dark);
+}
+
+button.ghost-warm {
+  background: rgba(255, 253, 247, 0.78);
+  border: 1.5px solid #c5b494;
+  color: var(--wood);
+  box-shadow: 0 2px 5px rgba(74, 53, 37, 0.08);
+}
+
+button.wide {
+  width: 100%;
+  margin-top: 8px;
+}
+
+button.sm {
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: 9px;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+  transform: none !important;
+}
+
+/* --- ヘッダーバー＆参加者バッジ --- */
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px dashed #cbb997;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--wood);
+}
+
+.bar-badge {
+  background: var(--wood);
+  color: #fff8eb;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 13px;
+}
+
+.score {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 14px;
+  font-size: 14px;
+}
+
+.score span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid #cbb997;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: var(--page-bg);
+  color: var(--wood);
+  font-weight: 700;
+  transition: all 0.25s;
+}
+
+.score span.ok {
+  background: var(--hl);
+  border-color: #c8961e;
+  color: var(--ink);
+  transform: scale(1.04);
+  box-shadow: 0 2px 8px rgba(223, 154, 50, 0.35);
+}
+
+.score span.passed {
+  background: #ebe4d4;
+  color: #8b7d6b;
+  border-style: dashed;
+}
+
+.parent-crown {
+  font-size: 12px;
+  background: var(--terra);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+
+/* --- メッセージメモ --- */
+.msg {
+  position: relative;
+  padding: 13px 16px;
+  background: var(--page-bg);
+  color: var(--ink);
+  border: 2px solid var(--page-edge);
+  border-left: 7px solid var(--moss);
+  border-radius: 6px 12px 12px 6px;
+  margin: 12px 0;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(74, 53, 37, 0.08);
+}
+
+.msg.warn {
+  border-left-color: var(--terra);
+  background: #fff7f4;
+}
+
+.msg small {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--wood-soft);
+  margin-top: 3px;
+}
+
+h2 {
+  font-family: "Kiwi Maru", serif;
+  font-size: 18px;
+  color: var(--wood);
+  margin: 18px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--wood-soft);
+  margin: 6px 0 12px;
+}
+
+.row2 {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.row2 > button {
+  flex: 1;
+  font-size: 15px;
+  padding: 12px 8px;
+}
+
+/* --- ロビー関連 --- */
+.room-code-box {
+  text-align: center;
+  background: var(--page-bg);
+  border: 2px solid var(--page-edge);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 10px 0;
+  box-shadow: 0 4px 14px rgba(74, 53, 37, 0.08);
+}
+
+.code {
+  font-family: "Kiwi Maru", serif;
+  font-size: 42px;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  color: var(--terra);
+  line-height: 1.2;
+}
+
+.qr-img {
+  display: block;
+  margin: 10px auto 6px;
+  background: #fff;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--page-edge);
+}
+
+.nums {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.nums button {
+  padding: 11px 0;
+}
+
+/* --- 4つのお題カード（モード①・モード②共通） --- */
+.topic-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.topic-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 15px 16px;
+  background: var(--page-bg);
+  border: 2px solid #cbb894;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #cbb894, 0 5px 12px rgba(74, 53, 37, 0.08);
+  color: var(--ink);
+  font-family: "Shippori Mincho", serif;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.topic-choice:hover:not(:disabled) {
+  border-color: var(--terra);
+  background: #fffaf2;
+}
+
+.topic-num {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--moss);
+  color: #fff;
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- ほのぼの60秒タイマー（切り株＆懐中時計風） --- */
+.timer-card {
+  background: var(--page-bg);
+  border: 2.5px solid var(--wood);
+  border-radius: 16px;
+  padding: 12px 15px;
+  margin: 10px 0 14px;
+  box-shadow: 0 5px 14px rgba(74, 53, 37, 0.12);
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.timer-card.warn {
+  border-color: var(--ochre);
+  background: #fffaf0;
+}
+
+.timer-card.danger {
+  border-color: var(--terra);
+  background: #fff5f2;
+}
+
+.timer-card.over {
+  border-color: var(--terra);
+  background: var(--terra-soft);
+  animation: gentlePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+}
+
+.timer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.timer-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--wood);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timer-digits {
+  font-family: "Kiwi Maru", serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--moss-dark);
+  line-height: 1;
+}
+
+.timer-card.warn .timer-digits { color: #b86f11; }
+.timer-card.danger .timer-digits { color: var(--terra); }
+.timer-card.over .timer-digits {
+  font-size: 17px;
+  color: var(--terra-dark);
+}
+
+.timer-bar-track {
+  width: 100%;
+  height: 10px;
+  background: #e9dec6;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.timer-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--moss), var(--meadow));
+  border-radius: 99px;
+  transition: width 0.25s linear, background 0.3s;
+}
+
+.timer-card.warn .timer-bar-fill {
+  background: linear-gradient(90deg, #d48722, #efb043);
+}
+
+.timer-card.danger .timer-bar-fill {
+  background: linear-gradient(90deg, var(--terra-dark), var(--terra));
+}
+
+/* ==========================================================================
+   本のページ コンポーネント (.book-page)
+   入力画面・提出画面・全画面発表・投票一覧・最終結果すべて共通の文庫ページ風デザイン
+   ========================================================================== */
+.book-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 12px auto;
+}
+
+.book-page {
+  position: relative;
+  width: var(--w, 300px);
+  height: calc(var(--w, 300px) * 1.42);
+  background:
+    linear-gradient(90deg, rgba(210, 192, 160, 0.18) 0%, rgba(255, 253, 247, 0) 7%, rgba(255, 253, 247, 0) 94%, rgba(168, 146, 110, 0.26) 100%),
+    var(--page-bg);
+  border: 2px solid #c8b693;
+  border-right: 5px solid #b39d76;
+  border-radius: 10px 4px 4px 10px;
+  box-shadow:
+    -4px 8px 20px rgba(62, 42, 22, 0.18),
+    inset 0 0 0 5px var(--page-bg),
+    inset 0 0 0 6px rgba(196, 176, 140, 0.55);
+  padding: calc(var(--w, 300px) * 0.065) calc(var(--w, 300px) * 0.06);
+  color: var(--ink);
+  overflow: hidden;
+  text-align: left;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+button.book-page {
+  display: block;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+button.book-page:hover:not(:disabled) {
+  transform: translateY(-4px);
+  border-color: var(--terra);
+}
+
+button.book-page:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    -2px 4px 12px rgba(62, 42, 22, 0.18),
+    inset 0 0 0 5px var(--page-bg),
+    inset 0 0 0 6px rgba(196, 176, 140, 0.55);
+}
+
+.book-page.win {
+  border-color: var(--terra);
+  box-shadow:
+    0 0 0 4px var(--hl),
+    -4px 10px 24px rgba(212, 75, 43, 0.3),
+    inset 0 0 0 5px var(--page-bg),
+    inset 0 0 0 6px rgba(212, 75, 43, 0.35);
+  transform: translateY(-4px);
+}
+
+.book-page.dash {
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.book-page-inner {
+  position: absolute;
+  inset: calc(var(--w, 300px) * 0.068) calc(var(--w, 300px) * 0.062);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: stretch;
+  gap: calc(var(--w, 300px) * 0.035);
+}
+
+/* 右側：お題カラム（縦書き） */
+.bp-topic-col {
+  flex: none;
+  width: 24%;
+  height: 100%;
+  border-left: 1px dashed #d6c5a5;
+  padding-left: calc(var(--w, 300px) * 0.02);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bp-topic-tag {
+  flex: none;
+  background: var(--terra);
+  color: #fff;
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--w, 300px) * 0.038);
+  line-height: 1.2;
+  padding: 2px calc(var(--w, 300px) * 0.022);
+  border-radius: 4px;
+  margin-bottom: calc(var(--w, 300px) * 0.025);
+  white-space: nowrap;
+}
+
+.bp-topic-text {
+  flex: 1;
+  min-height: 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  text-combine-upright: digits 2;
+  font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  font-weight: 700;
+  color: var(--wood);
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+}
+
+/* 左・中央：本文（大喜利回答）＆投稿者カラム */
+.bp-body-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+}
+
+.bp-quote {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  text-combine-upright: digits 2;
+  font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.52;
+  letter-spacing: 0.04em;
+  max-height: 90%;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.bp-author {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: "Shippori Mincho", serif;
+  font-weight: 700;
+  font-size: calc(var(--w, 300px) * 0.043);
+  color: var(--terra-dark);
+  line-height: 1.2;
+  max-height: 78%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.bp-folio {
+  position: absolute;
+  bottom: calc(var(--w, 300px) * 0.022);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Shippori Mincho", serif;
+  font-size: calc(var(--w, 300px) * 0.033);
+  color: #b09d7c;
+  pointer-events: none;
+}
+
+/* 入力モード（本のページに直接書き込むスタイル） */
+.book-page.input-mode {
+  height: auto;
+  min-height: 330px;
+  padding: 20px 16px;
+}
+
+.book-page.input-mode .book-page-inner {
+  position: static;
+  inset: auto;
+  width: 100%;
+  min-height: 290px;
+}
+
+.book-page.input-mode .bp-topic-col {
+  height: auto;
+}
+
+.book-page.input-mode .bp-topic-text {
+  height: 245px;
+  max-height: 245px;
+}
+
+.bp-input-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+.bp-input-guide {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--moss-dark);
+  margin-bottom: 6px;
+}
+
+.bp-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 185px;
+  resize: none;
+  border: 1.5px dashed #d5c3a1;
+  border-radius: 8px;
+  background: rgba(249, 243, 228, 0.55);
+  padding: 12px;
+  font-family: "Shippori Mincho", serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0;
+}
+
+.bp-textarea:focus {
+  background: #fff;
+  border-style: solid;
+  border-color: var(--terra);
+}
+
+.bp-input-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--wood-soft);
+  font-weight: 700;
+}
+
+/* 提出済・投票済ハンコ演出 */
+.stamp-v {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  border: 3px double var(--terra);
+  color: var(--terra);
+  background: rgba(255, 253, 247, 0.92);
+  font-family: "Shippori Mincho", serif;
+  font-weight: 800;
+  font-size: 17px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(212, 75, 43, 0.15);
+}
+
+/* --- 投票＆結果一覧のページグリッド --- */
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 10px;
+  justify-items: center;
+  margin: 14px 0 20px;
+}
+
+.page-grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.vote-pill {
+  background: var(--wood);
+  color: #fff8eb;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 11px;
+  border-radius: 99px;
+}
+
+.vote-pill.top {
+  background: var(--terra);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(212, 75, 43, 0.35);
+}
+
+/* --- 全画面発表ステージ（モード②＆モード①のお題大表示） --- */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(247, 238, 214, 0.96) 0%, rgba(226, 211, 175, 0.98) 100%);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: var(--terra);
+}
+
+.stagebody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 12px 6px;
+}
+
+.stagebody .book-page {
+  box-shadow:
+    -8px 18px 38px rgba(52, 34, 16, 0.28),
+    inset 0 0 0 6px var(--page-bg),
+    inset 0 0 0 7.5px rgba(196, 176, 140, 0.6);
+}
+
+.stagebar {
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+/* モード①：選択されたお題の大カード */
+.simple-topic-stage {
+  background: var(--page-bg);
+  border: 2.5px solid #c4b08b;
+  border-right: 6px solid #ad966e;
+  border-radius: 14px 6px 6px 14px;
+  padding: 26px 22px;
+  margin: 12px 0;
+  text-align: center;
+  box-shadow:
+    -4px 10px 24px rgba(58, 38, 20, 0.14),
+    inset 0 0 0 5px var(--page-bg),
+    inset 0 0 0 6px rgba(196, 176, 140, 0.5);
+}
+
+.simple-topic-badge {
+  display: inline-block;
+  background: var(--terra);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 14px;
+  border-radius: 99px;
+  margin-bottom: 12px;
+}
+
+.simple-topic-title {
+  font-family: "Shippori Mincho", serif;
+  font-weight: 800;
+  font-size: clamp(24px, 6.8vw, 34px);
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 4px 0 8px;
+}
+
+/* --- 最終結果（ベスト作品演出） --- */
+.verdict {
+  background: var(--page-bg);
+  border: 2.5px solid var(--terra);
+  border-radius: 16px;
+  font-family: "Shippori Mincho", serif;
+  font-weight: 800;
+  font-size: clamp(19px, 5vw, 24px);
+  line-height: 1.65;
+  text-align: center;
+  margin: 14px 0 18px;
+  padding: 16px 14px;
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(212, 75, 43, 0.15);
+}
+
+.verdict small {
+  display: block;
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--terra);
+  margin-top: 4px;
+}
+
+.wins {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin: 10px 0 24px;
+}
+
+.wins-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- 確認モーダル＆トースト通知 --- */
+.mback {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(44, 31, 22, 0.62);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.mbox {
+  background: var(--parchment-light);
+  color: var(--ink);
+  border: 2.5px solid var(--wood);
+  border-radius: 18px;
+  padding: 22px 20px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 14px 36px rgba(44, 31, 22, 0.4);
+  animation: popIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.mbox p {
+  margin: 0 0 16px;
+  line-height: 1.65;
+  font-size: 16px;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 80;
+  max-width: 90vw;
+  padding: 11px 20px;
+  border-radius: 99px;
+  background: var(--wood);
+  color: #fff8eb;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(44, 31, 22, 0.38);
+}
+
+details.all-works {
+  margin-top: 18px;
+  background: rgba(255, 253, 247, 0.7);
+  border: 1.5px solid var(--page-edge);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+details.all-works summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--wood);
+  padding: 4px 2px;
+}
