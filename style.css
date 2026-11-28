@@ -1077,3 +1077,63 @@ details.all-works summary {
   color: var(--wood);
   padding: 4px 2px;
 }
+
+/* --- こどもモード切り替え＆バッジ --- */
+.kids-box {
+  background: rgba(255, 253, 247, 0.85);
+  border: 2px dashed #cbb894;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.kids-box-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wood-soft);
+  margin-bottom: 6px;
+}
+
+.kids-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kids-btn {
+  padding: 9px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--page-edge);
+  background: #fff;
+  color: var(--wood);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none;
+  transition: all 0.2s;
+}
+
+.kids-btn.active {
+  background: var(--wood);
+  border-color: var(--wood);
+  color: #fff8eb;
+}
+
+.kids-btn.active.is-kids {
+  background: var(--ochre);
+  border-color: #b57718;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(223, 154, 50, 0.35);
+}
+
+.kids-pill {
+  display: inline-block;
+  background: var(--ochre);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+  margin-left: 6px;
+  vertical-align: middle;
+}

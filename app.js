@@ -15,6 +15,7 @@ let urlRoom = new URLSearchParams(location.search).get('room') || '';
 
 // --- 全体状態 ---
 let topTab = urlRoom ? 'room' : 'simple'; // 'simple' | 'room'
+let kidsMode = false; // false: ふつう(A列), true: こどもモード(B列)
 let savedName = '';
 let err = '';
 
@@ -22,6 +23,7 @@ let err = '';
 let simple = {
   active: false,
   loading: false,
+  loadedKids: null,
   allTopics: [],
   deck: [],
   choices: [],
@@ -391,15 +393,16 @@ async function enterSimpleMode(forceReload = false) {
   simple.timerRunning = false;
   simple.timerEnd = null;
 
-  if (simple.allTopics.length === 0 || forceReload) {
+  if (simple.allTopics.length === 0 || simple.loadedKids !== kidsMode || forceReload) {
     simple.loading = true;
     render();
     try {
-      const r = await callGas('topics', { force: forceReload ? 1 : 0 });
+      const r = await callGas('topics', { force: forceReload ? 1 : 0, kids: kidsMode ? 1 : 0 });
       if (r.err) throw new Error(r.err);
       simple.allTopics = Array.isArray(r.topics) ? r.topics : [];
+      simple.loadedKids = kidsMode;
       simple.deck = shuffleLocal(simple.allTopics);
-      if (forceReload) toast(`お題を読み込みました（全${simple.allTopics.length}件）`);
+      if (forceReload) toast(`${kidsMode ? 'こども用' : ''}お題を読み込みました（全${simple.allTopics.length}件）`);
     } catch (e) {
       simple.loading = false;
       simple.active = false;
@@ -581,7 +584,7 @@ function startRoomAction() {
     savedName = n;
     try { localStorage.setItem('byob_name_v1', n); } catch (_) {}
   }
-  c ? act('join', { name: n, code: c }) : act('create', { name: n });
+  c ? act('join', { name: n, code: c }) : act('create', { name: n, kids: kidsMode ? 1 : 0 });
 }
 
 /* --- モーダル＆トースト＆招待機能 --- */
@@ -748,6 +751,14 @@ function renderTopScreen() {
 
       ${gasWarn}
 
+      <div class="kids-box">
+        <div class="kids-box-label">お題のむずかしさ</div>
+        <div class="kids-switch">
+          <button class="kids-btn ${!kidsMode ? 'active' : ''}" onclick="kidsMode=false;render()">📚 ふつう</button>
+          <button class="kids-btn is-kids ${kidsMode ? 'active' : ''}" onclick="kidsMode=true;render()">🐣 こどもモード</button>
+        </div>
+      </div>
+
       <div class="mode-tabs">
         <button class="mode-tab ${topTab === 'simple' ? 'active' : ''}" onclick="topTab='simple';err='';render()">
           ① お題だけモード
@@ -788,7 +799,7 @@ function renderSimpleMode() {
 
   let h = `<div class="bar">
     <button class="ghost-warm sm" onclick="exitSimpleMode()">← トップへ</button>
-    <span>📖 お題だけモード</span>
+    <span>📖 お題だけ${kidsMode ? '<span class="kids-pill">🐣 こども</span>' : ''}</span>
     <button class="ghost-warm sm" onclick="enterSimpleMode(true)">🔄 再読込</button>
   </div>`;
 
@@ -839,7 +850,7 @@ function renderRoomMode() {
     : `第${S.round}回 / 全${S.rounds}回`;
 
   let h = `<div class="bar">
-    <span>🏠 部屋 <b>${esc(S.code)}</b></span>
+    <span>🏠 部屋 <b>${esc(S.code)}</b>${S.kids ? '<span class="kids-pill">🐣 こども</span>' : ''}</span>
     <span class="bar-badge">${phaseTitle}</span>
   </div>`;
 
@@ -862,6 +873,11 @@ function renderRoomMode() {
     </div>`;
 
     if (host) {
+      h += `<h2>🐣 お題のむずかしさ</h2>
+      <div class="row2">
+        <button class="${!S.kids ? 'moss' : 'ghost-warm'}" onclick="act('setkids',{kids:0})">📚 ふつう</button>
+        <button class="${S.kids ? 'terra' : 'ghost-warm'}" onclick="act('setkids',{kids:1})">🐣 こどもモード</button>
+      </div>`;
       h += `<h2>📖 ラウンド数（お題の数）</h2>
       <div class="nums">` + [1, 2, 3, 4, 5, 6, 7, 8].map(n =>
         `<button class="${n === S.rounds ? 'terra' : 'ghost-warm'}" onclick="act('setrounds',{n:${n}})">${n}回</button>`
@@ -869,7 +885,7 @@ function renderRoomMode() {
       <p class="hint">親は1ラウンドごとに自動で順番に回ります（親も大喜利に参加します）</p>
       <button class="terra wide" ${P.length < 2 ? 'disabled' : ''} onclick="act('start')">${P.length < 2 ? '2人以上集まると開始できます' : 'ゲーム開始！'}</button>`;
     } else {
-      h += `<div class="msg">全${S.rounds}ラウンドで遊びます。ホスト（${esc(nm(S.host))}さん）が開始するのを待っています…🌿</div>`;
+      h += `<div class="msg">${S.kids ? '🐣 こどもモード・' : ''}全${S.rounds}ラウンドで遊びます。ホスト（${esc(nm(S.host))}さん）が開始するのを待っています…🌿</div>`;
     }
 
   } else if (ph === 'topic') {
