@@ -272,7 +272,7 @@ function renderInputBookPage(topic, authorName) {
         </div>
         <div class="bp-input-area">
           <div class="bp-input-guide">📖 本から見つけた一文を入力</div>
-          <textarea id="answer-input" class="bp-textarea" maxlength="50" placeholder="ここに文章を入力してください（50文字まで）" oninput="onDraftInput(event)">${esc(draftText)}</textarea>
+          <textarea id="answer-input" class="bp-textarea" maxlength="50" placeholder="ここに文章を入力（50文字まで）" oninput="onDraftInput(event)">${esc(draftText)}</textarea>
           <div class="bp-input-foot">
             <span>投稿者：${esc(authorName)}</span>
             <span id="char-count">${curLen} / ${MAX_TEXT_LEN}文字</span>
@@ -325,7 +325,7 @@ function buildTimerHtml(remMs, started, isSimpleMode) {
   else if (sec <= 25) stateCls = 'warn';
 
   const statusText = remMs <= 0
-    ? '⏰ 時間切れ！（急いで入力してください）'
+    ? (isSimpleMode ? '⏰ タイムアップ！（みんなで発表しよう）' : '⏰ 時間切れ！（急いで入力してください）')
     : `⏳ 残り時間`;
   const rightText = remMs <= 0
     ? '0秒'
