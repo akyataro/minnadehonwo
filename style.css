@@ -1137,3 +1137,96 @@ details.all-works summary {
   margin-left: 6px;
   vertical-align: middle;
 }
+
+/* --- 優秀作品（殿堂入り）ギャラリー＆ボタン --- */
+.hall-entry-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f6e7c4 100%);
+  border: 2px solid #c79a43;
+  border-radius: 12px;
+  color: var(--wood);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 #b88a32;
+}
+
+.hall-entry-btn:active:not(:disabled) {
+  box-shadow: 0 1px 0 #b88a32;
+}
+
+.hall-filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0 14px;
+}
+
+.hall-filter-btn {
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--page-edge);
+  background: rgba(255, 253, 247, 0.85);
+  color: var(--wood);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.hall-filter-btn.active {
+  background: var(--wood);
+  border-color: var(--wood);
+  color: #fff8eb;
+}
+
+.hall-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wood-soft);
+  background: rgba(255, 253, 247, 0.9);
+  border: 1px solid var(--page-edge);
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+
+.hall-saved-banner {
+  background: var(--leaf-pale);
+  border: 2px solid var(--moss);
+  border-radius: 12px;
+  padding: 11px 14px;
+  margin-top: 12px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--moss-dark);
+}
+
+button.gold {
+  background: linear-gradient(180deg, #f3be4e 0%, #dc9625 100%);
+  border-color: #a1680f;
+  color: #2c1f16;
+  box-shadow: 0 4px 0 #a1680f;
+}
+
+button.gold:active:not(:disabled) {
+  box-shadow: 0 1px 0 #a1680f;
+}
+
+.stage-nav {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 8px;
+}
+
+.stage-nav button {
+  font-size: 14px;
+  padding: 12px 6px;
+}

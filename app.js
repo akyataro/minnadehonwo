@@ -35,6 +35,15 @@ let simple = {
   muted: false
 };
 
+// 優秀作品（殿堂入り）ギャラリーの状態
+let hall = {
+  active: false,
+  loading: false,
+  items: [],
+  filter: 'all', // 'all' | 'normal' | 'kids'
+  viewIdx: null
+};
+
 // モード②（ルームモード）の状態
 let S = null;
 let me = null;
@@ -571,7 +580,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('resize', () => {
   // 入力中でなければ画面サイズに合わせて本のページサイズを再調整
   if (!document.getElementById('answer-input')) {
-    if (S || simple.active) render();
+    if (S || simple.active || hall.active) render();
   }
 });
 
@@ -680,6 +689,88 @@ function askFinalVote(idx) {
   ask(`ベスト作品として次の作品に投票しますか？<br><b style="font-family:'Shippori Mincho',serif;">「${esc(x.text)}」</b><br><small>※投票後は変更できません</small>`, '投票する', () => act('vote', { idx }));
 }
 
+
+/* ==========================================================================
+   優秀作品（これまでのベスト作品）ギャラリー機能
+   ========================================================================== */
+async function enterHallMode(forceReload = false) {
+  err = '';
+  hall.active = true;
+  hall.viewIdx = null;
+  if (hall.items.length === 0 || forceReload) {
+    hall.loading = true;
+    render();
+    try {
+      const r = await callGas('hall', {});
+      if (r.err) throw new Error(r.err);
+      hall.items = Array.isArray(r.items) ? r.items : [];
+      if (forceReload) toast(`優秀作品を読み込みました（全${hall.items.length}件）`);
+    } catch (e) {
+      hall.loading = false;
+      hall.active = false;
+      err = e.message === 'GAS_NOT_CONFIGURED'
+        ? 'config.js に GASのURLを設定してください'
+        : '優秀作品の読み込みに失敗しました。GASが最新バージョンでデプロイされているかご確認ください';
+      render();
+      return;
+    }
+    hall.loading = false;
+  }
+  render();
+}
+
+function exitHallMode() {
+  hall.active = false;
+  hall.viewIdx = null;
+  render();
+}
+
+function getFilteredHallItems() {
+  if (hall.filter === 'kids') return hall.items.filter(x => x.kids);
+  if (hall.filter === 'normal') return hall.items.filter(x => !x.kids);
+  return hall.items;
+}
+
+function setHallFilter(f) {
+  hall.filter = f;
+  hall.viewIdx = null;
+  render();
+}
+
+function openHallViewer(idx) {
+  hall.viewIdx = idx;
+  render();
+}
+
+function closeHallViewer() {
+  hall.viewIdx = null;
+  render();
+}
+
+function stepHallViewer(delta) {
+  const list = getFilteredHallItems();
+  if (hall.viewIdx === null || list.length === 0) return;
+  const next = hall.viewIdx + delta;
+  if (next >= 0 && next < list.length) {
+    hall.viewIdx = next;
+    render();
+  }
+}
+
+function askSaveHall() {
+  ask(
+    '今回のベスト作品を「これまでの優秀作品」としてスプレッドシートに記録しますか？<br><small>※トップ画面の「これまでの優秀作品」からいつでも発表画面で見返せます</small>',
+    '記録する',
+    async () => {
+      await act('savehall');
+      if (S && S.hallSaved) {
+        hall.items = []; // 次回ギャラリーを開いたときに最新を取得させる
+        toast('🏆 優秀作品に記録しました！');
+      }
+    }
+  );
+}
+
 function askResetRoom() {
   ask('この部屋を終了して解散しますか？<br><small>※ここまでの進行が消え、全員が最初の画面に戻ります</small>', '終了する', () => act('reset'));
 }
@@ -783,6 +874,8 @@ function renderTopScreen() {
           <button class="terra wide" onclick="startRoomAction()">${urlRoom ? 'この部屋に参加する' : '部屋を作る ／ 参加する'}</button>
         </div>
       `}
+
+      <button class="hall-entry-btn" onclick="enterHallMode(true)">🏆 これまでの優秀作品を見る</button>
 
       ${err ? `<div class="msg warn" style="text-align:left;margin-bottom:0;">${esc(err)}</div>` : ''}
     </div>
@@ -1133,8 +1226,16 @@ function renderRoomMode() {
       }
     }
 
+    if (hist.length > 0) {
+      if (S.hallSaved) {
+        h += `<div class="hall-saved-banner">✅ 今回のベスト作品を「優秀作品」に記録しました！</div>`;
+      } else if (host) {
+        h += `<button class="gold wide" style="margin-top:14px;" onclick="askSaveHall()">🏆 この作品を優秀作品に記録する</button>`;
+      }
+    }
+
     h += host
-      ? `<button class="terra wide" style="margin-top:16px;" onclick="act('again')">同じ部屋でもう一度遊ぶ</button>`
+      ? `<button class="terra wide" style="margin-top:12px;" onclick="act('again')">同じ部屋でもう一度遊ぶ</button>`
       : `<p class="hint" style="text-align:center;">ホスト（${esc(nm(S.host))}さん）が「もう一度遊ぶ」を選べます</p>`;
   }
 
@@ -1145,7 +1246,98 @@ function renderRoomMode() {
   return h;
 }
 
+
+function renderHallMode() {
+  if (hall.loading) {
+    return `<div class="bar">
+      <button class="ghost-warm sm" onclick="exitHallMode()">← トップへ</button>
+      <span>🏆 これまでの優秀作品</span>
+      <span></span>
+    </div>
+    <div class="msg">スプレッドシートから優秀作品を読み込んでいます…🌿</div>`;
+  }
+
+  const list = getFilteredHallItems();
+
+  // 全画面発表ビューア（タップした作品を大きく縦書き表示）
+  if (hall.viewIdx !== null && list[hall.viewIdx]) {
+    const item = list[hall.viewIdx];
+    const stageW = Math.floor(Math.min(window.innerWidth - 28, (window.innerHeight - 120) / 1.42));
+    const hasPrev = hall.viewIdx > 0;
+    const hasNext = hall.viewIdx < list.length - 1;
+    const folioText = item.date
+      ? `― ${item.date}${item.kids ? '・こども' : ''} ―`
+      : `― ${hall.viewIdx + 1} / ${list.length} ―`;
+
+    return `<div class="stage">
+      <div class="stagebody">
+        ${renderBookPage({
+          topic: item.topic,
+          text: item.text,
+          author: item.author,
+          w: stageW,
+          cls: 'win',
+          folio: folioText
+        })}
+      </div>
+      <div class="stagebar">
+        <div class="stage-nav">
+          <button class="ghost-warm" ${hasPrev ? '' : 'disabled'} onclick="stepHallViewer(-1)">← 前へ</button>
+          <button class="terra" onclick="closeHallViewer()">一覧に戻る</button>
+          <button class="ghost-warm" ${hasNext ? '' : 'disabled'} onclick="stepHallViewer(1)">次へ →</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const totalAll = hall.items.length;
+  const totalNormal = hall.items.filter(x => !x.kids).length;
+  const totalKids = hall.items.filter(x => x.kids).length;
+
+  let h = `<div class="bar">
+    <button class="ghost-warm sm" onclick="exitHallMode()">← トップへ</button>
+    <span>🏆 これまでの優秀作品</span>
+    <button class="ghost-warm sm" onclick="enterHallMode(true)">🔄 再読込</button>
+  </div>`;
+
+  h += `<div class="hall-filters">
+    <button class="hall-filter-btn ${hall.filter === 'all' ? 'active' : ''}" onclick="setHallFilter('all')">すべて (${totalAll})</button>
+    <button class="hall-filter-btn ${hall.filter === 'normal' ? 'active' : ''}" onclick="setHallFilter('normal')">📚 ふつう (${totalNormal})</button>
+    <button class="hall-filter-btn ${hall.filter === 'kids' ? 'active' : ''}" onclick="setHallFilter('kids')">🐣 こども (${totalKids})</button>
+  </div>`;
+
+  if (list.length === 0) {
+    h += `<div class="msg">まだ記録された作品がありません。<small>ルームモードの結果発表画面で「🏆 この作品を優秀作品に記録する」を押すと、ここに本のページとして保存されます。</small></div>`;
+    return h;
+  }
+
+  h += `<p class="hint" style="text-align:center;margin-top:0;">ページをタップすると、発表画面で大きく見返せます📖</p>`;
+
+  const gridCardW = Math.max(138, Math.min(205, Math.floor((Math.min(640, window.innerWidth) - 42) / 2)));
+  h += `<div class="page-grid">` + list.map((item, i) => `
+    <div class="page-grid-item">
+      ${renderBookPage({
+        topic: item.topic,
+        text: item.text,
+        author: item.author,
+        w: gridCardW,
+        click: `openHallViewer(${i})`,
+        folio: item.date ? `― ${item.date} ―` : '― 優秀作品 ―'
+      })}
+      <span class="hall-meta-pill">
+        ${item.kids ? '🐣 こども' : '📚 ふつう'}${item.author ? `・${esc(item.author)}` : ''}
+      </span>
+    </div>
+  `).join('') + `</div>`;
+
+  return h;
+}
+
 function render() {
+  if (hall.active) {
+    $.innerHTML = renderHallMode();
+    return;
+  }
   if (simple.active) {
     $.innerHTML = renderSimpleMode();
     return;
